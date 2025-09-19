@@ -1,9 +1,15 @@
-function MovieDetails() {
+import MovieCard from "./MovieCard";
+
+function MovieList({ movies }) {
+  if (!movies || movies.length === 0) return null;
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">Movie Details Page</h1>
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+      {movies.map((movie) => (
+        <MovieCard key={movie.imdbID} movie={movie} />
+      ))}
     </div>
   );
 }
 
-export default MovieDetails;
+export default MovieList;
