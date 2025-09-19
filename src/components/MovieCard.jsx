@@ -1,20 +1,13 @@
-import { Link } from "react-router-dom";
-
 function MovieCard({ movie }) {
   return (
-    <div className="bg-white rounded shadow hover:shadow-lg transition overflow-hidden">
+    <div className="bg-gray-800 p-4 rounded-lg shadow-md text-center">
       <img
-        src={movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x400"}
+        src={movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x450?text=No+Image"}
         alt={movie.Title}
-        className="w-full h-64 object-cover"
+        className="w-full h-64 object-cover rounded-lg mb-3"
       />
-      <div className="p-4">
-        <h3 className="font-bold">{movie.Title}</h3>
-        <p className="text-gray-600">{movie.Year}</p>
-        <Link to={`/movie/${movie.imdbID}`} className="text-blue-600 hover:underline text-sm mt-2 block">
-          View Details
-        </Link>
-      </div>
+      <h2 className="text-lg font-semibold">{movie.Title}</h2>
+      <p className="text-gray-400">{movie.Year}</p>
     </div>
   );
 }
