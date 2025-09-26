@@ -1,15 +1,23 @@
-function MovieCard({ movie }) {
+export default function MovieCard({ movie }) {
   return (
-    <div className="bg-gray-800 p-4 rounded-lg shadow-md text-center">
+    <div className="bg-white shadow rounded-lg overflow-hidden hover:shadow-lg transition">
       <img
-        src={movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x450?text=No+Image"}
+        src={movie.Poster !== "N/A" ? movie.Poster : "/no-image.png"}
         alt={movie.Title}
-        className="w-full h-64 object-cover rounded-lg mb-3"
+        className="w-full h-72 object-cover"
       />
-      <h2 className="text-lg font-semibold">{movie.Title}</h2>
-      <p className="text-gray-400">{movie.Year}</p>
+      <div className="p-4">
+        <h3 className="text-lg font-semibold text-slate-800 truncate">
+          {movie.Title}
+        </h3>
+        <p className="text-sm text-slate-500">{movie.Year}</p>
+        <a
+          href={`/movie/${movie.imdbID}`}
+          className="mt-2 inline-block text-blue-600 hover:underline text-sm font-medium"
+        >
+          View Details →
+        </a>
+      </div>
     </div>
   );
 }
-
-export default MovieCard;

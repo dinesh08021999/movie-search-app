@@ -1,77 +1,90 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { searchMovies } from "../services/omdb.js";
 import MovieCard from "../components/MovieCard.jsx";
+import Pagination from "../components/Pagination.jsx";
+import TypeFilter from "../components/TypeFilter.jsx";
 
-function SearchPage() {
-  const [query, setQuery] = useState("Avengers");
-  const [type, setType] = useState("");
-  const [page, setPage] = useState(1);
+export default function SearchPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [movies, setMovies] = useState([]);
   const [error, setError] = useState("");
   const [totalResults, setTotalResults] = useState(0);
 
-  useEffect(() => {
-    fetchMovies();
-  }, [query, type, page]);
+  const query = searchParams.get("q") || "";
+  const page = parseInt(searchParams.get("page") || "1", 10);
+  const type = searchParams.get("type") || "";
 
-  async function fetchMovies() {
-    try {
-      const data = await searchMovies(query, page, type);
-      if (data.Response === "True") {
-        setMovies(data.Search);
-        setTotalResults(parseInt(data.totalResults));
-        setError("");
-      } else {
-        setMovies([]);
-        setTotalResults(0);
-        setError(data.Error);
-      }
-    } catch {
-      setError("Something went wrong. Please try again.");
+  useEffect(() => {
+    if (query) {
+      searchMovies(query, page, type)
+        .then((res) => {
+          if (res.Response === "True") {
+            setMovies(res.Search);
+            setTotalResults(parseInt(res.totalResults, 10));
+            setError("");
+          } else {
+            setMovies([]);
+            setTotalResults(0);
+            setError(res.Error || "No results found");
+          }
+        })
+        .catch(() => setError("Failed to fetch movies"));
     }
-  }
+  }, [query, page, type]);
 
   const totalPages = Math.ceil(totalResults / 10);
 
   return (
-    <div className="p-6">
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+    <div className="max-w-6xl mx-auto">
+      {/* Search Bar + Filter */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = e.target.search.value;
+          setSearchParams({ q, page: 1, type });
+        }}
+        className="flex flex-col md:flex-row gap-2 mb-6"
+      >
         <input
-          type="text"
+          name="search"
+          defaultValue={query}
           placeholder="Search movies..."
-          className="border p-2 rounded w-full sm:w-2/3"
-          value={query}
-          onChange={(e) => { setPage(1); setQuery(e.target.value); }}
+          className="flex-1 border rounded-lg px-4 py-2 focus:ring focus:ring-blue-300 outline-none"
         />
-        <select
+        <TypeFilter
           value={type}
-          onChange={(e) => { setPage(1); setType(e.target.value); }}
-          className="border p-2 rounded w-full sm:w-1/3"
+          onChange={(val) => setSearchParams({ q: query, page: 1, type: val })}
+        />
+        <button
+          type="submit"
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
         >
-          <option value="">All</option>
-          <option value="movie">Movies</option>
-          <option value="series">Series</option>
-          <option value="episode">Episodes</option>
-        </select>
+          Search
+        </button>
+      </form>
+
+      {/* Error / Empty state */}
+      {error && <p className="text-red-500">{error}</p>}
+      {!error && movies?.length === 0 && query && (
+        <p className="text-slate-500">No movies found.</p>
+      )}
+
+      {/* Movie Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {movies?.map((movie) => (
+          <MovieCard key={movie.imdbID} movie={movie} />
+        ))}
       </div>
 
-      {error && <p className="text-red-500">{error}</p>}
-
-      {!error && (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {movies.map((movie) => <MovieCard key={movie.imdbID} movie={movie} />)}
-          </div>
-
-          <div className="flex justify-center items-center gap-4 mt-6">
-            <button disabled={page === 1} onClick={() => setPage(prev => prev - 1)} className="px-4 py-2 bg-gray-300 rounded disabled:opacity-50">Prev</button>
-            <span>Page {page} of {totalPages || 1}</span>
-            <button disabled={page === totalPages} onClick={() => setPage(prev => prev + 1)} className="px-4 py-2 bg-gray-300 rounded disabled:opacity-50">Next</button>
-          </div>
-        </>
-      )}
+      {/* Pagination */}
+      <Pagination
+        currentPage={page}
+        totalPages={totalPages}
+        onPageChange={(newPage) =>
+          setSearchParams({ q: query, page: newPage, type })
+        }
+      />
     </div>
   );
 }
-
-export default SearchPage;
